@@ -1,0 +1,252 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harita | IMC</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        /* --- ORTAK TASARIM DİLİ --- */
+        :root {
+            --primary-color: #00b894;
+            --primary-light: rgba(0, 184, 148, 0.1);
+            --dark-color: #2d3436;
+            --bg-color: #f5f6fa;
+            --sidebar-width: 280px;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow: hidden; /* Harita sayfasında kaydırma çubuğunu gizle */
+            color: var(--dark-color);
+        }
+
+        .layout-wrapper {
+            display: flex;
+            height: 100vh; /* Tüm ekranı kapla */
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            border-right: 1px solid #eee;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            z-index: 999; /* Haritanın üzerinde kalsın */
+        }
+
+        .navbar-logo {
+            height: 200px;
+            width: auto;
+            object-fit: contain;
+            margin-bottom: 20px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .nav-link {
+            color: #636e72;
+            font-weight: 600;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+            .nav-link i {
+                width: 30px;
+                font-size: 1.1rem;
+                text-align: center;
+                margin-right: 10px;
+            }
+
+            .nav-link:hover {
+                background: #f1f2f6;
+                color: var(--dark-color);
+            }
+
+            .nav-link.active {
+                background: var(--dark-color);
+                color: white;
+                box-shadow: 0 5px 15px rgba(45, 52, 54, 0.2);
+            }
+
+        /* Main Content (Harita İçin Özelleştirilmiş) */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .top-bar {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .search-input {
+            width: 100%;
+            border: 1px solid #eee;
+            border-radius: 15px;
+            padding: 15px 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.02);
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        /* Harita Alanı */
+        #map {
+            flex: 1; /* Kalan tüm alanı kapla */
+            width: 100%;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid #eee;
+            z-index: 1;
+        }
+
+        /* Mobil Navigasyon */
+        .mobile-nav {
+            display: none;
+        }
+
+        @media (max-width: 991px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                padding: 15px;
+                padding-bottom: 90px; /* Mobilde alt menü payı */
+            }
+
+            .mobile-nav {
+                display: flex;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                background: white;
+                padding: 12px 0;
+                justify-content: space-around;
+                border-top: 1px solid #eee;
+                z-index: 2000; /* Haritanın en üstünde */
+            }
+
+            .mobile-item {
+                text-align: center;
+                color: #b2bec3;
+                text-decoration: none;
+                font-size: 0.75rem;
+                font-weight: 700;
+            }
+
+                .mobile-item i {
+                    font-size: 1.4rem;
+                    display: block;
+                    margin-bottom: 3px;
+                }
+
+                .mobile-item.active {
+                    color: var(--primary-color);
+                }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="layout-wrapper">
+        <div class="sidebar d-none d-lg-flex">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" class="navbar-logo">
+
+            <div class="text-center mb-4">
+                <div class="fw-bold fs-5">{{ kullanici }}</div>
+                <span class="badge bg-{{ rozet_renk }} rounded-pill mt-1">{{ rozet }}</span>
+            </div>
+
+            <nav class="nav flex-column">
+                <a href="/ogrenci" class="nav-link"><i class="fa-solid fa-compass"></i> Keşfet</a>
+                <a href="/harita" class="nav-link active"><i class="fa-solid fa-map-location-dot"></i> Harita</a>
+                <a href="/favorilerim" class="nav-link"><i class="fa-solid fa-heart"></i> Favoriler</a>
+                <a href="/sepet" class="nav-link"><i class="fa-solid fa-basket-shopping"></i> Sepetim</a>
+                <a href="/siparislerim" class="nav-link"><i class="fa-solid fa-receipt"></i> Siparişlerim</a>
+            </nav>
+
+            <div class="mt-auto">
+                <a href="/ayarlar" class="nav-link"><i class="fa-solid fa-gear"></i> Ayarlar</a>
+                <a href="/cikis" class="nav-link text-danger"><i class="fa-solid fa-power-off"></i> Çıkış</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+
+            <div class="top-bar d-none d-lg-flex">
+                <div style="flex:1;">
+                    <input type="text" class="search-input" placeholder="Konum ara...">
+                </div>
+                <a href="/ayarlar">
+                    <img src="{{ url_for('static', filename='uploads/' + session.get('foto', 'default.png')) }}" style="width:55px; height:55px; border-radius:15px; object-fit:cover; border:1px solid #eee;">
+                </a>
+            </div>
+
+            <div id="map"></div>
+        </div>
+    </div>
+
+    <div class="mobile-nav">
+        <a href="/ogrenci" class="mobile-item">
+            <i class="fa-solid fa-compass"></i>Keşfet
+        </a>
+
+        <a href="/harita" class="mobile-item active">
+            <i class="fa-solid fa-map-location-dot"></i>Harita
+        </a>
+
+        <a href="/sepet" class="mobile-item">
+            <i class="fa-solid fa-basket-shopping"></i>Sepet
+        </a>
+
+        <a href="/favorilerim" class="mobile-item">
+            <i class="fa-solid fa-heart"></i>Favoriler
+        </a>
+
+        <a href="/siparislerim" class="mobile-item">
+            <i class="fa-solid fa-receipt"></i>Sipariş
+        </a>
+
+        <a href="/ayarlar" class="mobile-item" style="position: relative; bottom: 5px;">
+            <img src="{{ url_for('static', filename='uploads/' + session.get('foto', 'default.png')) }}"
+                 style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid #dfe6e9; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+            <span style="display: block; font-size: 0.7rem; margin-top: 2px;">Ben</span>
+        </a>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Harita kodların aynen korundu
+        var map = L.map('map').setView([{{ enlem }}, {{ boylam }}], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+        L.marker([{{ enlem }}, {{ boylam }}]).addTo(map)
+            .bindPopup('<div style="text-align:center;"><b>Buradasınız</b><br>Konumunuz</div>')
+            .openPopup();
+    </script>
+</body>
+</html>

@@ -1,0 +1,349 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siparişlerim | IMC</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <style>
+        /* --- ORTAK TASARIM DİLİ (Diğer sayfalarla birebir aynı) --- */
+        :root {
+            --primary-color: #00b894;
+            --primary-light: rgba(0, 184, 148, 0.1);
+            --dark-color: #2d3436;
+            --bg-color: #f5f6fa;
+            --sidebar-width: 280px;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+            color: var(--dark-color);
+            scroll-behavior: smooth;
+        }
+
+        .layout-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            border-right: 1px solid #eee;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 99;
+        }
+
+        .navbar-logo {
+            height: 200px;
+            width: auto;
+            object-fit: contain;
+            margin-bottom: 20px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .nav-link {
+            color: #636e72;
+            font-weight: 600;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+            .nav-link i {
+                width: 30px;
+                font-size: 1.1rem;
+                text-align: center;
+                margin-right: 10px;
+            }
+
+            .nav-link:hover {
+                background: #f1f2f6;
+                color: var(--dark-color);
+            }
+
+            .nav-link.active {
+                background: var(--dark-color);
+                color: white;
+                box-shadow: 0 5px 15px rgba(45, 52, 54, 0.2);
+            }
+
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 40px;
+        }
+
+        /* --- SİPARİŞLERE ÖZEL TASARIM --- */
+        .order-card {
+            background: white;
+            border-radius: 20px;
+            border: 1px solid #eee;
+            margin-bottom: 25px;
+            transition: 0.2s;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.01);
+        }
+
+            .order-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            }
+
+        .order-header {
+            background: #fcfcfc;
+            padding: 15px 25px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .order-body {
+            padding: 25px;
+        }
+
+        /* Mobil Navigasyon */
+        .mobile-nav {
+            display: none;
+        }
+
+        @media (max-width: 991px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+                padding-bottom: 100px;
+            }
+
+            .mobile-nav {
+                display: flex;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                background: white;
+                padding: 12px 0;
+                justify-content: space-around;
+                border-top: 1px solid #eee;
+                z-index: 1000;
+            }
+
+            .mobile-item {
+                text-align: center;
+                color: #b2bec3;
+                text-decoration: none;
+                font-size: 0.75rem;
+                font-weight: 700;
+            }
+
+                .mobile-item i {
+                    font-size: 1.4rem;
+                    display: block;
+                    margin-bottom: 3px;
+                }
+
+                .mobile-item.active {
+                    color: var(--primary-color);
+                }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="layout-wrapper">
+        <div class="sidebar d-none d-lg-flex">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" class="navbar-logo">
+
+            <div class="text-center mb-4">
+                <div class="fw-bold fs-5">{{ kullanici }}</div>
+                <span class="badge bg-{{ rozet_renk }} rounded-pill mt-1">{{ rozet }}</span>
+            </div>
+
+            <nav class="nav flex-column">
+                <a href="/ogrenci" class="nav-link"><i class="fa-solid fa-compass"></i> Keşfet</a>
+                <a href="/harita" class="nav-link"><i class="fa-solid fa-map-location-dot"></i> Harita</a>
+                <a href="/favorilerim" class="nav-link"><i class="fa-solid fa-heart"></i> Favoriler</a>
+                <a href="/sepet" class="nav-link"><i class="fa-solid fa-basket-shopping"></i> Sepetim</a>
+                <a href="/siparislerim" class="nav-link active"><i class="fa-solid fa-receipt"></i> Siparişlerim</a>
+            </nav>
+
+            <div class="mt-auto">
+                <a href="/ayarlar" class="nav-link"><i class="fa-solid fa-gear"></i> Ayarlar</a>
+                <a href="/cikis" class="nav-link text-danger"><i class="fa-solid fa-power-off"></i> Çıkış</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold m-0">Geçmiş Siparişlerin</h3>
+                    <span class="text-muted small">Toplam {{ siparisler|length }} sipariş bulundu</span>
+                </div>
+                <a href="/ayarlar" class="d-none d-lg-block">
+                    <img src="{{ url_for('static', filename='uploads/' + session.get('foto', 'default.png')) }}" style="width:50px; height:50px; border-radius:15px; object-fit:cover; border:1px solid #eee;">
+                </a>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} rounded-4 mb-4 shadow-sm border-0">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            {% if siparisler %}
+            <div class="row">
+                {% for siparis in siparisler %}
+                <div class="col-lg-6 mb-4">
+                    <div class="order-card">
+                        <div class="order-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <small class="text-muted fw-bold">
+                                    <i class="fa-regular fa-calendar me-1"></i> {{ siparis.tarih[:16] }}
+                                </small>
+
+                                {% if siparis.adet > 1 %}
+                                <span class="badge bg-secondary bg-opacity-25 text-dark rounded-pill px-2 border" style="font-size: 0.75rem;">
+                                    {{ siparis.adet }} Adet
+                                </span>
+                                {% endif %}
+                            </div>
+
+                            {% if siparis.durum == 'Teslim Edildi' %}
+                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3">
+                                <i class="fa-solid fa-check me-1"></i> Teslim Edildi
+                            </span>
+                            {% else %}
+                            <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-3">
+                                <i class="fa-solid fa-clock me-1"></i> Hazırlanıyor
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="order-body">
+                            <div class="d-flex align-items-center mb-4">
+                                <div class="bg-light rounded-4 p-3 me-3 text-center" style="width: 70px; height: 70px; display:flex; align-items:center; justify-content:center;">
+                                    <i class="fa-solid fa-utensils text-secondary fs-3"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-1">{{ siparis.urun_adi }}</h5>
+                                    <p class="text-muted small mb-0"><i class="fa-solid fa-store me-1"></i> {{ siparis.restoran_adi }}</p>
+                                </div>
+                                <div class="ms-auto text-end">
+                                    <div class="fs-5 fw-bold text-success">{{ siparis.fiyat }}₺</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-light p-3 rounded-4 d-flex justify-content-between align-items-center mb-3 border border-dashed">
+                                <div>
+                                    <small class="text-muted d-block" style="font-size: 0.7rem;">SİPARİŞ KODU</small>
+                                    <div class="fw-bold text-dark fs-5 font-monospace">#{{ siparis.siparis_kodu }}</div>
+                                </div>
+                                {% if siparis.durum != 'Teslim Edildi' %}
+                                <div class="text-end">
+                                    <small class="text-info"><i class="fa-solid fa-circle-info"></i> Esnafa göster</small>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            {% if siparis.durum == 'Teslim Edildi' %}
+                            <button class="btn btn-outline-dark w-100 rounded-pill btn-sm fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#yorumYap{{ siparis.id }}">
+                                <i class="fa-regular fa-star me-1"></i> Bu Siparişi Değerlendir
+                            </button>
+
+                            <div class="collapse mt-3" id="yorumYap{{ siparis.id }}">
+                                <div class="card card-body border-0 bg-light rounded-4">
+                                    <form action="{{ url_for('yorum_yap') }}" method="POST">
+                                        <input type="hidden" name="siparis_id" value="{{ siparis.id }}">
+                                        <input type="hidden" name="esnaf_id" value="{{ siparis.esnaf_id }}">
+
+                                        <label class="small text-muted mb-1">Puanın:</label>
+                                        <select name="puan" class="form-select form-select-sm mb-2 rounded-3" required>
+                                            <option value="5">⭐⭐⭐⭐⭐ (Mükemmel)</option>
+                                            <option value="4">⭐⭐⭐⭐ (İyi)</option>
+                                            <option value="3">⭐⭐⭐ (Orta)</option>
+                                            <option value="2">⭐⭐ (Kötü)</option>
+                                            <option value="1">⭐ (Çok Kötü)</option>
+                                        </select>
+
+                                        <label class="small text-muted mb-1">Yorumun:</label>
+                                        <textarea name="yorum" class="form-control form-control-sm mb-2 rounded-3" rows="2" placeholder="Deneyimini paylaş..." required></textarea>
+
+                                        <button type="submit" class="btn btn-dark btn-sm w-100 rounded-pill">Gönder</button>
+                                    </form>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fa-solid fa-receipt fa-4x text-muted opacity-25 mb-3"></i>
+                <h4 class="text-muted fw-bold">Henüz siparişin yok.</h4>
+                <p class="text-muted small mb-4">Acıktıysan hemen lezzetleri keşfetmeye başla!</p>
+                <a href="/ogrenci" class="btn btn-dark rounded-pill px-4 py-2 fw-bold">
+                    <i class="fa-solid fa-utensils me-2"></i> Yemek Keşfet
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="mobile-nav">
+        <a href="/ogrenci" class="mobile-item">
+            <i class="fa-solid fa-compass"></i>Keşfet
+        </a>
+
+        <a href="/harita" class="mobile-item">
+            <i class="fa-solid fa-map-location-dot"></i>Harita
+        </a>
+
+        <a href="/sepet" class="mobile-item">
+            <i class="fa-solid fa-basket-shopping"></i>Sepet
+        </a>
+
+        <a href="/favorilerim" class="mobile-item">
+            <i class="fa-solid fa-heart"></i>Favoriler
+        </a>
+
+        <a href="/siparislerim" class="mobile-item active">
+            <i class="fa-solid fa-receipt"></i>Sipariş
+        </a>
+
+        <a href="/ayarlar" class="mobile-item" style="position: relative; bottom: 5px;">
+            <img src="{{ url_for('static', filename='uploads/' + session.get('foto', 'default.png')) }}"
+                 style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid #dfe6e9; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+            <span style="display: block; font-size: 0.7rem; margin-top: 2px;">Ben</span>
+        </a>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
